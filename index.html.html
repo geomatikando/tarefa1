@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Jogo da Velha - Monômios</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 5px;
+            font-size: 1.8em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        .game-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .current-player {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .player-x {
+            color: #ff6b6b;
+        }
+
+        .player-o {
+            color: #4ecdc4;
+        }
+
+        .objective {
+            font-size: 0.9em;
+        }
+
+        .selection-area {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .selection-title {
+            font-size: 1em;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #333;
+            text-align: center;
+        }
+
+        .monomials-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .monomial-btn {
+            padding: 18px 10px;
+            font-size: 1.5em;
+            border: 3px solid #ddd;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .monomial-btn:active {
+            transform: scale(0.95);
+        }
+
+        .monomial-btn.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .selected-display {
+            text-align: center;
+            margin: 12px 0;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .multiply-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            display: block;
+            margin: 12px auto;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .multiply-btn:active {
+            transform: scale(0.97);
+        }
+
+        .multiply-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin: 15px auto;
+            background: #333;
+            padding: 6px;
+            border-radius: 12px;
+            max-width: 500px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: white;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            color: #333;
+            padding: 2px;
+        }
+
+        .cell:active:not(.marked) {
+            transform: scale(0.95);
+        }
+
+        .cell.clickable {
+            cursor: pointer;
+        }
+
+        .cell.clickable:active {
+            background: #bbdefb;
+        }
+
+        .cell.marked-x::after {
+            content: 'X';
+            position: absolute;
+            font-size: 2.5em;
+            color: #ff6b6b;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .cell.marked-o::after {
+            content: 'O';
+            position: absolute;
+            font-size: 2.5em;
+            color: #4ecdc4;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .cell.marked {
+            cursor: not-allowed;
+        }
+
+        .message {
+            text-align: center;
+            padding: 12px;
+            border-radius: 10px;
+            margin: 12px 0;
+            font-size: 1em;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 2px solid #bee5eb;
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            display: block;
+            margin: 15px auto;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .reset-btn:active {
+            transform: scale(0.97);
+        }
+
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .fraction > span {
+            display: block;
+            padding: 0 2px;
+        }
+
+        .fraction .numerator {
+            border-bottom: 1px solid currentColor;
+            padding-bottom: 1px;
+        }
+
+        .fraction .denominator {
+            padding-top: 1px;
+        }
+
+        sup {
+            font-size: 0.7em;
+            vertical-align: super;
+        }
+
+        /* Ajustes para telas muito pequenas */
+        @media (max-width: 380px) {
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            .monomial-btn {
+                font-size: 1.3em;
+                padding: 15px 8px;
+                min-height: 60px;
+            }
+            
+            .cell {
+                font-size: 0.75em;
+            }
+            
+            .cell.marked-x::after,
+            .cell.marked-o::after {
+                font-size: 2em;
+            }
+        }
+
+        /* Ajustes para tablets em landscape */
+        @media (min-width: 600px) and (orientation: landscape) {
+            .container {
+                max-width: 95%;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .header-section {
+                grid-column: 1 / -1;
+            }
+            
+            .left-section {
+                display: flex;
+                flex-direction: column;
+            }
+            
+            .board {
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <h1>🎲 JOGO DA VELHA 🎲</h1>
+            <p class="subtitle">Multiplicação de Monômios</p>
+        </div>
+
+        <div class="left-section">
+            <div class="game-info">
+                <div class="current-player">
+                    Jogador: <span id="currentPlayer" class="player-x">X</span>
+                </div>
+                <div class="objective">Alinhe 4 marcas seguidas!</div>
+            </div>
+
+            <div class="selection-area">
+                <div class="selection-title">Escolhe 2 monómios para jogar</div>
+                
+                <div class="monomials-grid">
+                    <button class="monomial-btn" onclick="selectMonomial('x', this)">x</button>
+                    <button class="monomial-btn" onclick="selectMonomial('x2', this)">x<sup>2</sup></button>
+                    <button class="monomial-btn" onclick="selectMonomial('1/x', this)">
+                        <span class="fraction"><span class="numerator">1</span><span class="denominator">x</span></span>
+                    </button>
+                    <button class="monomial-btn" onclick="selectMonomial('y', this)">y</button>
+                    <button class="monomial-btn" onclick="selectMonomial('y2', this)">y<sup>2</sup></button>
+                    <button class="monomial-btn" onclick="selectMonomial('1/y', this)">
+                        <span class="fraction"><span class="numerator">1</span><span class="denominator">y</span></span>
+                    </button>
+                </div>
+
+                <div class="selected-display" id="selectedDisplay"></div>
+
+                <button class="multiply-btn" id="multiplyBtn" onclick="multiply()" disabled>
+                    ✖️ Multiplicar
+                </button>
+            </div>
+
+            <div id="message"></div>
+        </div>
+
+        <div class="right-section">
+            <div class="board" id="board"></div>
+            <button class="reset-btn" onclick="resetGame()">🔄 Novo Jogo</button>
+        </div>
+    </div>
+
+    <script>
+        // Estrutura do tabuleiro 5x5 com os monômios
+        const boardData = [
+            ['xy', 'y2', 'x2/y', 'x3', '1/y2'],
+            ['x2', '1/xy', 'y', 'x2y', '1/x2'],
+            ['1', 'y', 'xy', 'x4', '1'],
+            ['x', 'y/x', 'x/y', 'y2/x', 'y4'],
+            ['y3', '1', 'x2y2', 'xy2', 'x']
+        ];
+
+        let selectedMonomials = [];
+        let currentPlayer = 'X';
+        let gameBoard = Array(5).fill(null).map(() => Array(5).fill(null));
+        let gameActive = true;
+        let expectedResult = null;
+
+        // Inicializar o tabuleiro
+        function initBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            
+            for (let i = 0; i < 5; i++) {
+                for (let j = 0; j < 5; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    cell.innerHTML = formatMonomial(boardData[i][j]);
+                    board.appendChild(cell);
+                }
+            }
+        }
+
+        // Formatar monômio para exibição
+        function formatMonomial(mon) {
+            mon = mon.replace(/\s/g, '');
+            
+            if (mon === '1') return '1';
+            
+            if (mon.includes('/')) {
+                const parts = mon.split('/');
+                return `<span class="fraction"><span class="numerator">${formatPart(parts[0])}</span><span class="denominator">${formatPart(parts[1])}</span></span>`;
+            }
+            
+            return formatPart(mon);
+        }
+
+        function formatPart(part) {
+            return part.replace(/(\d+)/g, '<sup>$1</sup>');
+        }
+
+        // Selecionar monômio
+        function selectMonomial(mon, btn) {
+            if (!gameActive) return;
+
+            if (selectedMonomials.length < 2) {
+                selectedMonomials.push(mon);
+                btn.classList.add('selected');
+                updateSelectedDisplay();
+            }
+
+            if (selectedMonomials.length === 2) {
+                document.getElementById('multiplyBtn').disabled = false;
+            }
+        }
+
+        // Atualizar display de seleção
+        function updateSelectedDisplay() {
+            const display = document.getElementById('selectedDisplay');
+            
+            if (selectedMonomials.length === 0) {
+                display.innerHTML = '';
+            } else if (selectedMonomials.length === 1) {
+                display.innerHTML = `${formatMonomialText(selectedMonomials[0])} × ?`;
+            } else {
+                display.innerHTML = `${formatMonomialText(selectedMonomials[0])} × ${formatMonomialText(selectedMonomials[1])}`;
+            }
+        }
+
+        function formatMonomialText(mon) {
+            if (mon === 'x2') return 'x²';
+            if (mon === 'y2') return 'y²';
+            if (mon === '1/x') return '1/x';
+            if (mon === '1/y') return '1/y';
+            return mon;
+        }
+
+        // Multiplicar monômios
+        function multiply() {
+            if (selectedMonomials.length !== 2) return;
+
+            expectedResult = multiplyMonomials(selectedMonomials[0], selectedMonomials[1]);
+            showMessage(`${formatMonomialText(selectedMonomials[0])} × ${formatMonomialText(selectedMonomials[1])} = ? 
+                        Toque na célula correta!`, 'info');
+            
+            enableBoardClicks();
+            document.getElementById('multiplyBtn').disabled = true;
+        }
+
+        // Lógica de multiplicação de monômios
+        function multiplyMonomials(mon1, mon2) {
+            let xPower = 0;
+            let yPower = 0;
+            
+            [mon1, mon2].forEach(mon => {
+                if (mon === 'x') xPower += 1;
+                else if (mon === 'x2') xPower += 2;
+                else if (mon === '1/x') xPower -= 1;
+                else if (mon === 'y') yPower += 1;
+                else if (mon === 'y2') yPower += 2;
+                else if (mon === '1/y') yPower -= 1;
+            });
+            
+            let numerator = '';
+            let denominator = '';
+            
+            if (xPower > 0) {
+                numerator += xPower === 1 ? 'x' : `x${xPower}`;
+            } else if (xPower < 0) {
+                denominator += Math.abs(xPower) === 1 ? 'x' : `x${Math.abs(xPower)}`;
+            }
+            
+            if (yPower > 0) {
+                numerator += yPower === 1 ? 'y' : `y${yPower}`;
+            } else if (yPower < 0) {
+                denominator += Math.abs(yPower) === 1 ? 'y' : `y${Math.abs(yPower)}`;
+            }
+            
+            if (numerator === '' && denominator === '') return '1';
+            if (numerator === '') numerator = '1';
+            if (denominator === '') return numerator;
+            
+            return `${numerator}/${denominator}`;
+        }
+
+        // Habilitar cliques no tabuleiro
+        function enableBoardClicks() {
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => {
+                const row = parseInt(cell.dataset.row);
+                const col = parseInt(cell.dataset.col);
+                
+                if (!gameBoard[row][col]) {
+                    cell.classList.add('clickable');
+                    cell.style.cursor = 'pointer';
+                    cell.onclick = () => markCell(row, col);
+                }
+            });
+        }
+
+        // Desabilitar cliques no tabuleiro
+        function disableBoardClicks() {
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => {
+                if (!gameBoard[parseInt(cell.dataset.row)][parseInt(cell.dataset.col)]) {
+                    cell.classList.remove('clickable');
+                    cell.style.cursor = 'default';
+                    cell.onclick = null;
+                }
+            });
+        }
+
+        // Comparar monômios
+        function compareMonomial(mon1, mon2) {
+            return normalizeMonomial(mon1) === normalizeMonomial(mon2);
+        }
+
+        function normalizeMonomial(mon) {
+            mon = mon.replace(/\s/g, '');
+            if (mon.includes('y') && mon.includes('x')) {
+                const parts = mon.split('/');
+                if (parts.length === 1) {
+                    return mon.replace(/yx/, 'xy').replace(/y(\d*)x/, 'xy$1');
+                }
+            }
+            return mon;
+        }
+
+        // Marcar célula
+        function markCell(row, col) {
+            if (!gameActive || gameBoard[row][col] || !expectedResult) return;
+            
+            if (compareMonomial(boardData[row][col], expectedResult)) {
+                // ACERTOU!
+                gameBoard[row][col] = currentPlayer;
+                
+                const cells = document.querySelectorAll('.cell');
+                cells.forEach(cell => {
+                    if (parseInt(cell.dataset.row) === row && parseInt(cell.dataset.col) === col) {
+                        cell.classList.add(`marked-${currentPlayer.toLowerCase()}`);
+                        cell.classList.add('marked');
+                        cell.classList.remove('clickable');
+                        cell.onclick = null;
+                    }
+                });
+                
+                disableBoardClicks();
+                
+                if (checkWin(row, col)) {
+                    showMessage(`🎉 Jogador ${currentPlayer} venceu! 🎉`, 'success');
+                    gameActive = false;
+                    expectedResult = null;
+                } else {
+                    showMessage(`✅ Correto! Vez do jogador ${currentPlayer === 'X' ? 'O' : 'X'}`, 'success');
+                    currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                    updatePlayerDisplay();
+                    resetSelection();
+                    expectedResult = null;
+                }
+            } else {
+                // ERROU!
+                showMessage(`❌ Errado! Era ${formatMonomialText(expectedResult)}. Jogador ${currentPlayer} perde a vez!`, 'error');
+                
+                disableBoardClicks();
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                updatePlayerDisplay();
+                resetSelection();
+                expectedResult = null;
+            }
+        }
+
+        // Verificar vitória
+        function checkWin(row, col) {
+            const player = gameBoard[row][col];
+            
+            // Horizontal
+            let count = 1;
+            for (let c = col + 1; c < 5 && gameBoard[row][c] === player; c++) count++;
+            for (let c = col - 1; c >= 0 && gameBoard[row][c] === player; c--) count++;
+            if (count >= 4) return true;
+            
+            // Vertical
+            count = 1;
+            for (let r = row + 1; r < 5 && gameBoard[r][col] === player; r++) count++;
+            for (let r = row - 1; r >= 0 && gameBoard[r][col] === player; r--) count++;
+            if (count >= 4) return true;
+            
+            // Diagonal principal
+            count = 1;
+            for (let r = row + 1, c = col + 1; r < 5 && c < 5 && gameBoard[r][c] === player; r++, c++) count++;
+            for (let r = row - 1, c = col - 1; r >= 0 && c >= 0 && gameBoard[r][c] === player; r--, c--) count++;
+            if (count >= 4) return true;
+            
+            // Diagonal secundária
+            count = 1;
+            for (let r = row + 1, c = col - 1; r < 5 && c >= 0 && gameBoard[r][c] === player; r++, c--) count++;
+            for (let r = row - 1, c = col + 1; r >= 0 && c < 5 && gameBoard[r][c] === player; r--, c++) count++;
+            if (count >= 4) return true;
+            
+            return false;
+        }
+
+        // Resetar seleção
+        function resetSelection() {
+            selectedMonomials = [];
+            document.querySelectorAll('.monomial-btn').forEach(btn => btn.classList.remove('selected'));
+            updateSelectedDisplay();
+        }
+
+        // Atualizar display do jogador
+        function updatePlayerDisplay() {
+            const playerDisplay = document.getElementById('currentPlayer');
+            playerDisplay.textContent = currentPlayer;
+            playerDisplay.className = currentPlayer === 'X' ? 'player-x' : 'player-o';
+        }
+
+        // Mostrar mensagem
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            
+            setTimeout(() => {
+                if (type !== 'success' || !text.includes('venceu')) {
+                    messageDiv.textContent = '';
+                    messageDiv.className = 'message';
+                }
+            }, type === 'error' ? 4000 : (type === 'info' ? 8000 : 3000));
+        }
+
+        // Resetar jogo
+        function resetGame() {
+            gameBoard = Array(5).fill(null).map(() => Array(5).fill(null));
+            currentPlayer = 'X';
+            gameActive = true;
+            expectedResult = null;
+            resetSelection();
+            updatePlayerDisplay();
+            initBoard();
+            document.getElementById('message').textContent = '';
+            document.getElementById('multiplyBtn').disabled = true;
+        }
+
+        // Inicializar jogo
+        initBoard();
+    </script>
+</body>
+</html>
